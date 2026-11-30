@@ -20,7 +20,7 @@ Feishu user DM ──> bot (WebSocket long connection, lark-oapi)
 
 `bridge.py` also runs a 60-second polling thread that re-lists recent
 messages per known chat and queues anything missed while the bridge
-was down (Feishu never redelivers WebSocket events). A health hook
+was down. A health hook
 reinstalls the systemd unit and restarts the bridge when the sandbox
 or VM wipes `/etc`.
 
@@ -140,50 +140,34 @@ crontab and needs no hook registration.
 The full catalog with dates and evidence is in
 [references/pitfalls.md](references/pitfalls.md). The short version:
 
-1. **Sandbox/VM replacement wipes `/etc`.** The systemd unit file
-   disappears and the bridge dies silently. This is the #1 outage
-   cause (185 recoveries on the reference install by 2026-11-26). Fix: the health
-   hook reinstalls the unit and restarts the service; `ensure-running.sh`
-   is idempotent, run it on every recovery.
-2. **Feishu never redelivers WebSocket events.** Any message sent
-   while the bridge is down is lost unless the polling thread recovers
-   it. The poller only covers chats with a history file and only the
-   last 24h; the inbox hook still expires messages older than 2 hours,
-   so a message missed for over 2 hours is gone for good.
-3. **The bot's display name is not the app name.** On the reference
-   install the bot's display name differed from the app name the user
-   expected. Users will DM the wrong conversation and report "no reply" while the bridge is
-   healthy. Always check which conversation they are writing in
-   before assuming an outage, and tell them the real display name
-   up front.
-4. **App Secret cannot use the Secure Vault one-secret flow.**
+1. **App Secret cannot use the Secure Vault one-secret flow.**
    Feishu needs two secrets (App ID + App Secret) per request and the
    vault flow deposits exactly one. The secret lives in
    `credentials.json` (0600) only after the user explicitly agrees.
    If it is ever exposed, rotate it in the console, update the file,
    restart the service.
-5. **Egress proxy credentials rotate on sandbox replacement.**
+2. **Egress proxy credentials rotate on sandbox replacement.**
    `ensure-running.sh` regenerates `proxy.env` from the live
    environment on every run — never hand-edit it, never print it. On a
    plain server with no proxy the bridge runs without it (the unit
    file marks `proxy.env` optional); the original script refused to
    start without proxy vars, this repo's version does not.
-6. **Only text messages are supported.** Images, files, cards,
+3. **Only text messages are supported.** Images, files, cards,
    reactions are ignored. Group chats need `bot_open_id` in
    `config.json` and an @mention (`group_mention_only: true`).
-7. **Duplicate replies.** The inbox hook and the worker both guard
+4. **Duplicate replies.** The inbox hook and the worker both guard
    with `state/sent/<message_id>.json`. Never answer a message whose
    sent-marker exists, and never write the outbox file non-atomically
    (temp file + rename).
-8. **Hook registration is runtime-specific.** This repo ships the
+5. **Hook registration is runtime-specific.** This repo ships the
    scripts and the worker prompt; the agent installing it must map
    them onto its own hook/scheduler system — there is no universal
    `hooks.add`.
-9. **Pin the dependencies.** `lark-oapi==1.6.1`,
+6. **Pin the dependencies.** `lark-oapi==1.6.1`,
    `websockets==17.4`. `websockets` v13 has no proxy support and
    `lark-oapi` only uses `connect/recv/send/close`, so v17 works; do
    not float the versions.
-10. **Do not upgrade the SDK for the daemon.** `lark-oapi` 1.8.0 and
+7. **Do not upgrade the SDK for the daemon.** `lark-oapi` 1.8.0 and
     1.9.0 add `addons` / `app_preset` / `create_only` / `app_id` to
     `register_app`, but their WebSocket client forces `proxy=None`,
     which disables the egress proxy and breaks the long connection in
