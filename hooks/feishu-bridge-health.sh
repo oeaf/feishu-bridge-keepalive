@@ -6,6 +6,11 @@
 set -euo pipefail
 source "${HATCH_HOOK_RUNTIME:?}"
 
+# HOME hardening: if platform runs hook with HOME=/root, fall back to /home/hatch.
+if [ ! -d "${HOME:-}/workspace/custom-connectors/custom.feishu" ] && [ -d /home/hatch/workspace/custom-connectors/custom.feishu ]; then
+    export HOME=/home/hatch
+fi
+
 BRIDGE_DIR="$HOME/workspace/custom-connectors/custom.feishu"
 SERVICE="${FEISHU_HEALTH_SERVICE:-feishu-bridge.service}"
 UNIT_DST="${FEISHU_HEALTH_UNIT:-/etc/systemd/system/feishu-bridge.service}"

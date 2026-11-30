@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "feishu-bridge-health",
+  "enabled": true,
+  "script_path": "__HOME__/hooks/scripts/feishu-bridge-health.sh",
+  "prompt": "飞书桥健康探针在脚本自愈后仍检测到异常。请按以下步骤排查并恢复：\n1. 进入 ~/workspace/custom-connectors/custom.feishu，执行 bash bin/ensure-running.sh。\n2. 检查 systemctl status feishu-bridge.service 与 journalctl -u feishu-bridge.service --since \"10 minutes ago\" --no-pager，定位失败原因（如 venv 缺失、凭据损坏或代理异常）并修复。\n3. 确认 systemctl is-active feishu-bridge.service 返回 active 后结束；如仍无法恢复，简明汇报具体报错。",
+  "poll_interval_secs": 60,
+  "script_timeout_secs": 300,
+  "delivery": {
+    "surface": "main"
+  },
+  "presentation_locale": "zh-CN",
+  "created_at_ms": 0,
+  "updated_at_ms": 0
+}

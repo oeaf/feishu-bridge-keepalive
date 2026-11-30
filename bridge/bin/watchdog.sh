@@ -4,6 +4,11 @@
 # Pure shell: zero agent tokens. Safe to run repeatedly.
 set -euo pipefail
 
+# HOME hardening: if cron/platform runs with HOME=/root, fall back to /home/hatch.
+if [ ! -d "${HOME:-}/workspace/custom-connectors/custom.feishu" ] && [ -d /home/hatch/workspace/custom-connectors/custom.feishu ]; then
+    export HOME=/home/hatch
+fi
+
 BRIDGE_DIR="$HOME/workspace/custom-connectors/custom.feishu"
 LOG_FILE="$BRIDGE_DIR/state/logs/watchdog.log"
 LOCK_DIR="/tmp/feishu-bridge-watchdog.lock"

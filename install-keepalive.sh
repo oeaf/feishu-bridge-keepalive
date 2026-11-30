@@ -54,6 +54,9 @@ if [ -f "$HOOKS_DEF_DIR/feishu-bridge-health.json" ] && command -v jq >/dev/null
     jq '.poll_interval_secs = 60 | .enabled = true' "$HOOKS_DEF_DIR/feishu-bridge-health.json" > "$HOOKS_DEF_DIR/feishu-bridge-health.json.tmp" \
         && mv "$HOOKS_DEF_DIR/feishu-bridge-health.json.tmp" "$HOOKS_DEF_DIR/feishu-bridge-health.json"
     echo "existing health hook definition set to 60s"
+elif [ -f "$REPO_DIR/hooks/feishu-bridge-health.json" ]; then
+    sed "s|__HOME__|$HOME|g" "$REPO_DIR/hooks/feishu-bridge-health.json" > "$HOOKS_DEF_DIR/feishu-bridge-health.json"
+    echo "health hook definition installed (60s): $HOOKS_DEF_DIR/feishu-bridge-health.json"
 else
     echo "no existing health hook definition; register hooks/feishu-bridge-health.sh at 60s in your runtime"
 fi

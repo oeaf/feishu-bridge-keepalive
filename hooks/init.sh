@@ -4,6 +4,11 @@
 # Installed to $HOME/init.sh (mode 700) by install-keepalive.sh.
 set -euo pipefail
 
+# HOME hardening: if platform runs init as root with HOME=/root, fall back to /home/hatch.
+if [ ! -d "${HOME:-}/workspace/custom-connectors/custom.feishu" ] && [ -d /home/hatch/workspace/custom-connectors/custom.feishu ]; then
+    export HOME=/home/hatch
+fi
+
 BRIDGE_DIR="$HOME/workspace/custom-connectors/custom.feishu"
 
 # 1. Bring the bridge up (regenerates proxy.env, restores the systemd unit).
