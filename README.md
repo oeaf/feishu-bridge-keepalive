@@ -63,12 +63,3 @@ App ID 和 App Secret。
 完整说明（给 agent 看的 skill 全文）见 [SKILL.md](SKILL.md)，
 内部结构见 [bridge/BRIDGE.md](bridge/BRIDGE.md)，踩坑全记录见
 [references/pitfalls.md](references/pitfalls.md)。
-
-## 双端协同方案（外部唤醒 + 自动审批）
-
-沙箱内的三层保活解决的是“沙箱醒着或重启时桥自动拉起”的问题；如果希望在**沙箱彻底休眠后无需打开网页即可从飞书叫醒**，并实现 **每 30 分钟定时防休眠敲门 + 24 小时自动放行外联审批**，可搭配外部总控端仓库使用：
-
-- **沙箱端（本仓库，每个 Muse 账号各装一次）**：[`oeaf/feishu-bridge-keepalive`](https://github.com/oeaf/feishu-bridge-keepalive) —— 飞书对话桥 + 三层零 Token 自愈保活
-- **外部总控端（任意稳定在线的外部电脑或服务器，一台管 N 个 Muse）**：[`oeaf/muse-feishu-doorman`](https://github.com/oeaf/muse-feishu-doorman) —— 飞书门童按需纯 HTTP 敲门 + 定时敲门双保险 + 多账号外联自动审核
-
-> 注意：外部总控端运行在沙箱外部的机器上，**不要**在 Muse 沙箱内部安装 `muse-feishu-doorman`。
